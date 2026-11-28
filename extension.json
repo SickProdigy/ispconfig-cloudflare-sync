@@ -1,0 +1,13 @@
+{
+  "name": "ispconfig-cloudflare-sync",
+  "version": "0.2.1",
+  "description": "Cloudflare DNS synchronization extension for ISPConfig",
+  "tested_ispconfig": [
+    "3.3.3p2"
+  ],
+  "php_minimum": "8.1",
+  "default_mode": "preview",
+  "license": "GPL-3.0-only",
+  "native_name": "ispconfig_cloudflare_sync",
+  "distribution": "native ISPConfig package with opt-in local catalog adapter"
+}

@@ -1,0 +1,6 @@
+/private/
+/secrets/
+*.local.php
+*.log
+/dist/
+__pycache__/

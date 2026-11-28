@@ -1,0 +1,19 @@
+    // BEGIN ispconfig-local-extension-catalog
+    public function getRepoExtensions() {
+        $vendor=$this->getVendorRepoExtensions();
+        $file='/etc/ispconfig-cloudflare-sync/native-catalog.json';
+        if(!is_file($file) || is_link($file) || fileowner($file)!==0 || (fileperms($file)&0022)!==0)return $vendor;
+        $local=json_decode(file_get_contents($file),true);
+        if(!is_array($local) || !array_is_list($local))return $vendor;
+        $names=array_column($vendor,'name');
+        foreach($local as $entry) {
+            if(!is_array($entry) || ($entry['name']??'')!=='ispconfig_cloudflare_sync' || in_array($entry['name'],$names,true))continue;
+            if(!preg_match('/^[a-f0-9]{64}$/D',$entry['sha256']??''))continue;
+            $package=$entry['_local_package']??'';
+            if(!preg_match('~^/var/lib/ispconfig-cloudflare-sync/packages/ispconfig_cloudflare_sync-[0-9A-Za-z._-]+\.pkg$~D',$package))continue;
+            if(!is_file($package) || is_link($package) || fileowner($package)!==0 || (fileperms($package)&0022)!==0)continue;
+            $vendor[]=$entry;
+        }
+        return $vendor;
+    }
+    // END ispconfig-local-extension-catalog
