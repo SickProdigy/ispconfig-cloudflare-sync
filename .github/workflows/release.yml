@@ -71,7 +71,7 @@ jobs:
           RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
         run: |
           set -euo pipefail
-          files=(dist/*.pkg dist/*-bootstrap.zip dist/catalog-entry.json dist/SHA256SUMS)
+          files=(dist/*.pkg dist/*-bootstrap.zip dist/*-install.zip dist/catalog-entry.json dist/SHA256SUMS)
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
           else

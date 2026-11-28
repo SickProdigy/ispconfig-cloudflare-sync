@@ -12,7 +12,7 @@ PAYLOAD=(
     'sql/schema.sql','LICENSE',
 )
 SOURCE_EXTRA=(
-    'native/installer.php','tools/bootstrap_native.py','tools/build_release.py',
+    'INSTALL.md','native/installer.php','tools/bootstrap_native.py','tools/build_release.py',
     'tools/native_catalog_method.txt','tools/ci.py','tools/publish_gitea.py',
     'README.md','CHANGELOG.md','docs/research.md','docs/releasing.md','docs/distribution.md','docs/access-model.md',
     'tests/run.php','tests/test_native.py','tests/test_release.py',
@@ -56,7 +56,7 @@ def release_notes(root,version):
     text=(root/'CHANGELOG.md').read_text(encoding='utf-8')
     match=re.search(r'^## \['+re.escape(version)+r'\] - (\d{4}-\d{2}-\d{2})\s*\n(.*?)(?=^## |\Z)',text,re.M|re.S)
     if not match or not match[2].strip():raise ValueError('CHANGELOG.md needs a dated nonempty release section for '+version)
-    return match[1],match[2].strip()+'\n\nNative `.pkg` release; see the bootstrap bundle for installation. The local catalog adapter is required on tested ISPConfig 3.3.3p2. Development packages are unsigned and require administrator confirmation. Provider DNS writes remain disabled by default.\n'
+    return match[1],match[2].strip()+'\n\nNative `.pkg` release; download the `-install.zip` bundle and follow INSTALL.md. The local catalog adapter is required on tested ISPConfig 3.3.3p2. Development packages are unsigned and require administrator confirmation. Provider DNS writes remain disabled by default.\n'
 
 def verify_tag(root,tag):
     if tag!='v'+metadata(root)['version']:raise ValueError('Release tag must equal v'+metadata(root)['version'])
@@ -65,7 +65,7 @@ def verify_tag(root,tag):
     git('merge-base','--is-ancestor','HEAD','origin/main')
 
 def asset_names(version):
-    return [f'{NATIVE_NAME}-{version}.pkg',f'{NATIVE_NAME}.pkg',f'ispconfig-cloudflare-sync-{version}-bootstrap.zip','catalog-entry.json','SHA256SUMS']
+    return [f'{NATIVE_NAME}-{version}.pkg',f'{NATIVE_NAME}.pkg',f'ispconfig-cloudflare-sync-{version}-bootstrap.zip',f'ispconfig-cloudflare-sync-{version}-install.zip','catalog-entry.json','SHA256SUMS']
 
 def build_release(root,out,tag=None):
     meta=metadata(root);version=meta['version']
@@ -77,6 +77,10 @@ def build_release(root,out,tag=None):
     source={prefix+name:read_source(root,name) for name in PAYLOAD+SOURCE_EXTRA}
     source[prefix+'extension.json']=(json.dumps(meta,indent=2)+'\n').encode()
     write_zip(out/f'ispconfig-cloudflare-sync-{version}-bootstrap.zip',source)
+    install_names=PAYLOAD+('native/installer.php','tools/bootstrap_native.py','tools/build_release.py','tools/native_catalog_method.txt','INSTALL.md','README.md','docs/access-model.md')
+    install={prefix+name:read_source(root,name) for name in install_names}
+    install[prefix+'extension.json']=(json.dumps(meta,indent=2)+'\n').encode()
+    write_zip(out/f'ispconfig-cloudflare-sync-{version}-install.zip',install)
     entry={'name':NATIVE_NAME,'title':'Cloudflare DNS Sync','version':version,'date':date,'license':meta['license'],'dependencies':[],'description':meta['description'],'sha256':hashlib.sha256(pkg.read_bytes()).hexdigest(),'tested_ispconfig':meta['tested_ispconfig'],'package':pkg.name,'signature_status':'unsigned'}
     (out/'catalog-entry.json').write_bytes((json.dumps(entry,indent=2)+'\n').encode())
     names=asset_names(version)

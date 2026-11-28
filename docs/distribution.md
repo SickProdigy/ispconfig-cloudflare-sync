@@ -4,7 +4,7 @@ Research date: 2026-11-28. No upstream submission, forum post, email or reposito
 
 ## Project release pages
 
-Gitea and GitHub releases provide the native `.pkg`, bootstrap bundle, catalog metadata, checksums and GPLv3 source. Keep the repository private until the owner explicitly chooses public publication. Before a public release, document the tested ISPConfig version, local catalog adapter/core changes, preview defaults, known limitations and support location.
+Gitea and GitHub releases provide the native `.pkg`, bootstrap bundle, catalog metadata, checksums and GPLv3 source. The owner has made the repository public; workflows must not change repository visibility. Before a public release, document the tested ISPConfig version, local catalog adapter/core changes, preview defaults, known limitations and support location.
 
 ## ISPConfig community channels
 

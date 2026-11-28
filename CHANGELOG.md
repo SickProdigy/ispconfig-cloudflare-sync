@@ -9,3 +9,5 @@
 - Explicit adoption of existing records, drift protection, preview-only scheduled worker and disabled-by-default provider writes.
 - Guarded lifecycle helpers preserve credentials, keys, mappings and provider DNS.
 - GPL-3.0-only licensing and repeatable native release packaging.
+
+- Minimal install ZIP with setup instructions, required extension/bootstrap files and no development tests or CI.

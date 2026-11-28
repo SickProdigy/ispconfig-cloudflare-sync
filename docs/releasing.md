@@ -23,8 +23,9 @@ For version `X.Y.Z`, both forges build the same allowlisted assets:
 - `ispconfig_cloudflare_sync-X.Y.Z.pkg`: native ISPConfig ZIP-format package with `install/installer.php`, `install/file.list`, `version`, implementation and GPLv3 license.
 - `ispconfig_cloudflare_sync.pkg`: identical package bytes under the unversioned name used by native package downloaders.
 - `ispconfig-cloudflare-sync-X.Y.Z-bootstrap.zip`: source/bootstrap bundle needed to add this local package to the tested ISPConfig catalog. It includes install documentation and the shared builder.
+- `ispconfig-cloudflare-sync-X.Y.Z-install.zip`: minimal installation source, native lifecycle code, required catalog/bootstrap helpers, INSTALL.md, README and license; no tests or CI.
 - `catalog-entry.json`: portable package metadata and SHA-256; it contains no machine-local package path or credentials. It does not claim official catalog acceptance or a trusted signature.
-- `SHA256SUMS`: checksums for the four other assets.
+- `SHA256SUMS`: checksums for the five other assets.
 
 `RELEASE_NOTES.md` is generated from the changelog and used as the release body. Fixed ZIP timestamps, file modes, ordering, LF-normalized UTF-8 source and stored entries make package bytes independent of checkout line endings and compressor versions. The same rootless package builder is used by CI and the native catalog bootstrap.
 

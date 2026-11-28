@@ -20,6 +20,12 @@ class ReleaseTests(unittest.TestCase):
                 self.assertTrue(any(n.endswith('/tools/bootstrap_native.py') for n in z.namelist()))
                 self.assertTrue(any(n.endswith('/tools/build_release.py') for n in z.namelist()))
                 self.assertFalse(any('/private/' in n or '/secrets/' in n for n in z.namelist()))
+            with zipfile.ZipFile(a/f'ispconfig-cloudflare-sync-{version}-install.zip') as z:
+                self.assertIn(f'ispconfig-cloudflare-sync-{version}/INSTALL.md',z.namelist())
+                self.assertFalse(any('/tests/' in n or '/.github/' in n or '/private/' in n for n in z.namelist()))
+                extracted=pathlib.Path(temp)/'extracted';z.extractall(extracted)
+                builder.build_native_package(extracted/f'ispconfig-cloudflare-sync-{version}',pathlib.Path(temp)/'extracted.pkg')
+                self.assertEqual((pathlib.Path(temp)/'extracted.pkg').read_bytes(),(a/f'{builder.NATIVE_NAME}-{version}.pkg').read_bytes())
             for line in (a/'SHA256SUMS').read_text().splitlines():
                 digest,name=line.split('  ',1);self.assertEqual(hashlib.sha256((a/name).read_bytes()).hexdigest(),digest)
     def test_version_override_rejected(self):
@@ -41,7 +47,7 @@ class ReleaseTests(unittest.TestCase):
                 return {}
             with mock.patch.object(publisher,'verify_tag'):
                 count=publisher.publish(fixture,'https://forge.invalid/api/v1','owner/repo','synthetic','v'+builder.metadata(ROOT)['version'],request)
-            self.assertEqual(count,5);self.assertTrue(any(p.endswith('/assets/3') for m,p,_ in calls if m=='DELETE'))
+            self.assertEqual(count,6);self.assertTrue(any(p.endswith('/assets/3') for m,p,_ in calls if m=='DELETE'))
             self.assertFalse(any(p.endswith('/assets/2') for m,p,_ in calls if m=='DELETE'))
             self.assertEqual(calls[-1][2]['draft'],False)
     def test_partial_checksums_rejected(self):

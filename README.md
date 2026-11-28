@@ -10,6 +10,8 @@ This ISPConfig build hard-codes its official extension catalog. A **one-time loc
 
 Once bootstrapped, installation is performed by ISPConfig's real administrator form, remote-action queue, package checksum/signature checks and installer callbacks. Installed status comes from the native scanner. There are no fabricated installed rows or replacements for the native management screens.
 
+Download the versioned **-install.zip** release asset and follow [INSTALL.md](INSTALL.md). The `.pkg` is the native package; the install ZIP includes the required catalog bootstrap.
+
 ## Install
 
 Run these commands **on the ISPConfig server as root**, from this source checkout:
