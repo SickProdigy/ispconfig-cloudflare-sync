@@ -5,7 +5,7 @@
 Keeps the official catalog and signature checks; adds one root-managed local package.
 Does not install the extension or change provider DNS. The administrator installs in UI.
 """
-import argparse,datetime,hashlib,json,os,pathlib,re,shutil,subprocess,zipfile
+import argparse,datetime,hashlib,json,os,pathlib,re,subprocess
 
 def catalog_patch(text,fragment):
     if '// BEGIN ispconfig-local-extension-catalog' in text:return text
@@ -45,14 +45,9 @@ def main():
     for p in [state,package_dir]:os.chown(p,0,gid);p.chmod(0o750)
     package=package_dir/f'ispconfig_cloudflare_sync-{args.version}.pkg'
     building=package.with_suffix('.pkg.partial')
-    with zipfile.ZipFile(building,'w',compression=zipfile.ZIP_DEFLATED) as z:
-        for folder in ['src','bin','config','ispconfig','sql']:
-            for p in sorted((root/folder).rglob('*')):
-                if p.is_file():z.write(p,str(p.relative_to(root)))
-        z.write(root/'native/installer.php','install/installer.php')
-        z.writestr('install/file.list','# Lifecycle class manages inventoried files; no core file replacement.\n')
-        z.writestr('version',args.version+'\n')
-        z.writestr('extension.json',json.dumps(metadata,indent=2)+'\n');z.write(root/'LICENSE','LICENSE')
+    # Imported here so adapter transformation tests need no CLI import-path changes.
+    from build_release import build_native_package
+    build_native_package(root,building,args.version)
     os.chown(building,0,gid);building.chmod(0o640);os.replace(building,package)
     fragment=(root/'tools/native_catalog_method.txt').read_text()
     targets=[pathlib.Path('/usr/local/ispconfig/interface/lib/classes/extension_installer.inc.php'),pathlib.Path('/usr/local/ispconfig/server/lib/classes/extension_installer.inc.php')]

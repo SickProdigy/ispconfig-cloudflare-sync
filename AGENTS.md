@@ -13,3 +13,5 @@ Keep provider writes disabled during development/staging. Preserve unmanaged rec
 Native disable/removal must preserve tokens, keys, mappings, settings and provider DNS. Refuse modified files, unexpected paths/symlinks and removal while the worker runs. No recursive service-directory deletion or default purge.
 
 Use native DNS menu.d fragments, not module.conf.php edits. Keep install, enable, disable, uninstall and update behavior tested through the actual native UI/queue. Public release/catalog publication and provider write activation require owner authorization.
+
+Release builds are rootless and must not call installation or provider APIs. Keep CI and bootstrap packaging on the same allowlisted deterministic builder. Version tags must match extension.json and resolve to a commit on origin/main. Preserve GPL source/license in assets and never package private state. Forge release automation does not authorize public visibility changes or upstream submissions.

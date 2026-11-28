@@ -1,0 +1,50 @@
+name: Build ISPConfig extension
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to publish; leave empty to validate only
+        required: false
+        type: string
+
+jobs:
+  build:
+    runs-on: web
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.release_tag || '' }}
+      - name: Validate and build native packages
+        shell: bash
+        env:
+          INPUT_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          release_tag="$INPUT_RELEASE_TAG"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            release_tag="${GITHUB_REF#refs/tags/}"
+          fi
+          python3 tools/ci.py --tag "$release_tag"
+      - name: Publish tagged release assets
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')) || (github.event_name == 'workflow_dispatch' && github.event.inputs.release_tag != '')
+        shell: bash
+        env:
+          GITEA_TOKEN: ${{ secrets.GITEA_TOKEN || github.token }}
+          GITEA_API_URL: ${{ github.api_url }}
+          REPOSITORY: ${{ github.repository }}
+          INPUT_RELEASE_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          export RELEASE_TAG="$INPUT_RELEASE_TAG"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            export RELEASE_TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          python3 tools/publish_gitea.py

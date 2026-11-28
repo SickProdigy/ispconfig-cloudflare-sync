@@ -99,6 +99,10 @@ Back up `dbispconfig`, `/etc/ispconfig-cloudflare-sync`, `/var/lib/ispconfig-clo
 
 The catalog adapter remains after extension removal so the package stays available for reinstall. It does not replace or override official catalog names. See [design and compatibility](docs/research.md) for the exact boundaries and the earlier [hosting DNS issue](/sickprodigy/racknerd-hosting-move/issues/3).
 
+## Automated version builds
+
+Gitea and GitHub workflows validate changes and build native packages. Pushing a matching `vX.Y.Z` tag publishes the native versioned/latest-name `.pkg`, bootstrap bundle, catalog metadata and checksums to that forge’s release page. See [release instructions](docs/releasing.md) and [ISPConfig distribution options](docs/distribution.md). These builds do not install packages, modify DNS, change repository visibility or submit anything upstream.
+
 ## License
 
 GNU General Public License version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE).
