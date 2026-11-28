@@ -14,7 +14,7 @@ PAYLOAD=(
 SOURCE_EXTRA=(
     'native/installer.php','tools/bootstrap_native.py','tools/build_release.py',
     'tools/native_catalog_method.txt','tools/ci.py','tools/publish_gitea.py',
-    'README.md','CHANGELOG.md','docs/research.md','docs/releasing.md','docs/distribution.md',
+    'README.md','CHANGELOG.md','docs/research.md','docs/releasing.md','docs/distribution.md','docs/access-model.md',
     'tests/run.php','tests/test_native.py','tests/test_release.py',
 )
 

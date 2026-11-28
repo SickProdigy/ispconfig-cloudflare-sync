@@ -106,3 +106,5 @@ Gitea and GitHub workflows validate changes and build native packages. Pushing a
 ## License
 
 GNU General Public License version 3 only (`GPL-3.0-only`). See [LICENSE](LICENSE).
+
+Cloudflare credential ownership and delegation must follow the [access model](docs/access-model.md). Explicit connection delegation is tracked implementation work, not a shipped 0.2.1 feature.

@@ -15,3 +15,5 @@ Native disable/removal must preserve tokens, keys, mappings, settings and provid
 Use native DNS menu.d fragments, not module.conf.php edits. Keep install, enable, disable, uninstall and update behavior tested through the actual native UI/queue. Public release/catalog publication and provider write activation require owner authorization.
 
 Release builds are rootless and must not call installation or provider APIs. Keep CI and bootstrap packaging on the same allowlisted deterministic builder. Version tags must match extension.json and resolve to a commit on origin/main. Preserve GPL source/license in assets and never package private state. Forge release automation does not authorize public visibility changes or upstream submissions.
+
+Cloudflare connection ownership and explicit delegation must follow docs/access-model.md. Native zone access alone does not authorize reuse of another user's token. Treat issue #1 as open implementation work; do not enable provider writes or claim delegation support before acceptance.
