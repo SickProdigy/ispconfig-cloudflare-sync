@@ -32,6 +32,16 @@ def download_patch(text):
 '''
     return text[:a]+prefix+text[a:b]+"        }\n        // END ispconfig-local-package\n\n"+text[b:]
 
+def inventory_retention_patch(text):
+    marker='// BEGIN ispconfig-extension-inventory-retention'
+    old="$app->dbmaster->query('DELETE FROM `monitor_data` WHERE `server_id` = ? AND `created` < UNIX_TIMESTAMP() - 172800', $conf['server_id']);"
+    new="$app->dbmaster->query('DELETE FROM `monitor_data` WHERE `server_id` = ? AND `created` < UNIX_TIMESTAMP() - 172800 AND `type` <> ?', $conf['server_id'], 'extensions');"
+    if marker in text:
+        if text.count(new)!=1 or old in text:raise RuntimeError('Changed inventory retention guard; review before replacing')
+        return text
+    if text.count(old)!=1:raise RuntimeError('Unrecognized native monitor cleanup; refuse core edit')
+    return text.replace(old,marker+'\n\t\t'+new+'\n\t\t// END ispconfig-extension-inventory-retention',1)
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--version');args=parser.parse_args()
     if os.geteuid()!=0:raise RuntimeError('Run as root')
@@ -51,10 +61,14 @@ def main():
     os.chown(building,0,gid);building.chmod(0o640);os.replace(building,package)
     fragment=(root/'tools/native_catalog_method.txt').read_text()
     targets=[pathlib.Path('/usr/local/ispconfig/interface/lib/classes/extension_installer.inc.php'),pathlib.Path('/usr/local/ispconfig/server/lib/classes/extension_installer.inc.php')]
+    targets.append(pathlib.Path('/usr/local/ispconfig/server/lib/classes/cron.d/200-logfiles.inc.php'))
     staged=[];stamp=datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
     for target in targets:
-        original=target.read_bytes();text=catalog_patch(original.decode(),fragment)
-        if '/server/' in str(target):text=download_patch(text)
+        original=target.read_bytes()
+        if target.name=='200-logfiles.inc.php':text=inventory_retention_patch(original.decode())
+        else:
+            text=catalog_patch(original.decode(),fragment)
+            if '/server/' in str(target):text=download_patch(text)
         temp=target.with_name(target.name+'.cloudflare-new');temp.write_bytes(text.encode())
         check=subprocess.run(['php','-l',str(temp)],capture_output=True,text=True)
         if check.returncode:temp.unlink();raise RuntimeError(check.stdout+check.stderr)
@@ -67,8 +81,8 @@ def main():
         else:temp.unlink()
     catalog=pathlib.Path('/etc/ispconfig-cloudflare-sync/native-catalog.json')
     catalog.parent.mkdir(exist_ok=True,mode=0o750);os.chown(catalog.parent,0,gid);catalog.parent.chmod(0o750)
-    entry=dict(name='ispconfig_cloudflare_sync',title='Cloudflare DNS Sync',version=args.version,date=str(datetime.date.today()),description='Cloudflare DNS sync with per-record proxy controls; preview by default.',license='GPL-3.0-only',dependencies=[],postinstall_info='Configure zones under DNS / Cloudflare / DNS Sync. Provider writes remain disabled.',sha256=hashlib.sha256(package.read_bytes()).hexdigest(),_local_package=str(package))
+    entry=dict(name='ispconfig_cloudflare_sync',title='Cloudflare DNS Sync',version=args.version,date=str(datetime.date.today()),description='Cloudflare DNS sync with per-record proxy controls; preview by default.',license='GPL-3.0-only',dependencies=[],postinstall_info='Configure zones under DNS / Cloudflare / DNS Sync. New installations default to previews; existing writer settings are preserved.',sha256=hashlib.sha256(package.read_bytes()).hexdigest(),_local_package=str(package))
     pending=catalog.with_suffix('.json.new');pending.write_text(json.dumps([entry],indent=2)+'\n');os.chown(pending,0,gid);pending.chmod(0o640);os.replace(pending,catalog)
-    print(json.dumps(dict(catalog_ready=True,version=args.version,package_bytes=package.stat().st_size,official_catalog_preserved=True,installer_run=False,unsigned_package_requires_admin_confirmation=True)))
+    print(json.dumps(dict(catalog_ready=True,version=args.version,package_bytes=package.stat().st_size,official_catalog_preserved=True,native_inventory_retention_guard=True,installer_run=False,unsigned_package_requires_admin_confirmation=True)))
 
 if __name__=='__main__':main()

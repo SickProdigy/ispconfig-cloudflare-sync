@@ -105,7 +105,7 @@ On an ISPConfig test server, root may run `php tests/integration.php`. It create
 
 Back up `dbispconfig`, `/etc/ispconfig-cloudflare-sync`, `/var/lib/ispconfig-cloudflare-sync`, `/usr/local/lib/ispconfig-cloudflare-sync` and `/usr/local/ispconfig` together. The database and encryption key must match. The native manager's package directory, local catalog, package cache and lifecycle manifests must be preserved for recovery.
 
-The catalog adapter remains after extension removal so the package stays available for reinstall. It does not replace or override official catalog names. See [design and compatibility](docs/research.md) for the exact boundaries and the earlier [hosting DNS issue](/sickprodigy/racknerd-hosting-move/issues/3).
+The catalog adapter remains after extension removal so the package stays available for reinstall. Its bootstrap also preserves genuine native extension inventory during the tested core’s 48-hour metric cleanup; native install/disable/remove scans still maintain that inventory. This guard does not create installed rows. Unknown cleanup layouts are refused, and the health check reports a guard removed by a core update. It does not replace or override official catalog names. See [design and compatibility](docs/research.md) for the exact boundaries and the earlier [hosting DNS issue](/sickprodigy/racknerd-hosting-move/issues/3).
 
 ## Automated version builds
 

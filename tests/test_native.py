@@ -28,4 +28,20 @@ class NativeCatalogTests(unittest.TestCase):
     def test_unknown_downloader_refused(self):
         with self.assertRaises(RuntimeError):bootstrap.download_patch('unknown layout')
 
+class NativeInventoryTests(unittest.TestCase):
+    cleanup="$app->dbmaster->query('DELETE FROM `monitor_data` WHERE `server_id` = ? AND `created` < UNIX_TIMESTAMP() - 172800', $conf['server_id']);"
+    def test_inventory_guard_keeps_other_cleanup(self):
+        source='BEFORE_LOG_CLEANUP();\n'+self.cleanup+'\nAFTER_LOG_CLEANUP();'
+        result=bootstrap.inventory_retention_patch(source)
+        self.assertIn('BEFORE_LOG_CLEANUP();',result)
+        self.assertIn('AFTER_LOG_CLEANUP();',result)
+        self.assertIn("AND `type` <> ?', $conf['server_id'], 'extensions'",result)
+        self.assertEqual(result.count('DELETE FROM `monitor_data`'),1)
+    def test_inventory_guard_idempotent(self):
+        result=bootstrap.inventory_retention_patch(self.cleanup)
+        self.assertEqual(bootstrap.inventory_retention_patch(result),result)
+    def test_unknown_or_changed_cleanup_refused(self):
+        for source in ['unknown layout',self.cleanup+self.cleanup,'// BEGIN ispconfig-extension-inventory-retention\n'+self.cleanup]:
+            with self.assertRaises(RuntimeError):bootstrap.inventory_retention_patch(source)
+
 if __name__=='__main__':unittest.main()

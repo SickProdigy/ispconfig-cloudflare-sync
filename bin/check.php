@@ -25,6 +25,8 @@ if(is_file('/etc/ispconfig-cloudflare-sync/native-catalog.json')) {
         $file='/usr/local/ispconfig/'.$component.'/lib/classes/extension_installer.inc.php';
         if(!is_file($file) || !str_contains(file_get_contents($file),'// BEGIN ispconfig-local-extension-catalog'))$errors[]='Native catalog adapter missing after core update: '.$component;
     }
+    $retention='/usr/local/ispconfig/server/lib/classes/cron.d/200-logfiles.inc.php';
+    if(!is_file($retention) || !str_contains(file_get_contents($retention),'// BEGIN ispconfig-extension-inventory-retention'))$errors[]='Native extension inventory retention guard missing after core update';
 }
 echo json_encode(['version'=>$manifest['version'],'managed_files_checked'=>count($manifest['managed_files']),'errors'=>$errors,'event_hook_enabled'=>$hook,'worker_schedule_present'=>$cron,'writer_enabled'=>($settings['allow_writes']??false)===true],JSON_PRETTY_PRINT|JSON_THROW_ON_ERROR).PHP_EOL;
 exit($errors?1:0);

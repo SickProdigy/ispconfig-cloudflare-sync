@@ -1,6 +1,6 @@
 {
   "name": "ispconfig-cloudflare-sync",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Cloudflare DNS synchronization extension for ISPConfig",
   "tested_ispconfig": [
     "3.3.3p2"

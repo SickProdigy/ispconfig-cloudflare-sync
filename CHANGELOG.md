@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.2] - 2026-12-07
+
+- Keep genuine native Installed Extensions inventory out of the tested core's generic 48-hour monitor-metric cleanup. Native lifecycle scans continue to maintain and remove inventory normally.
+- Catalog bootstrap stages and syntax-checks the narrow retention guard with its other core adapters, backs up changed files and refuses unknown or modified layouts.
+- Health checks report a missing inventory guard after a core update; existing production writer preferences remain unchanged during extension updates.
+
 ## [0.3.1] - 2026-12-07
 
 - Root-only scheduled write opt-in uses the extension's existing managed cron, so native updates, disable and removal retain control of scheduling.
