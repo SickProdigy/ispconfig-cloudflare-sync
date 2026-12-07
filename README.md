@@ -90,7 +90,7 @@ php /usr/local/lib/ispconfig-cloudflare-sync/bin/worker.php --apply --confirm-si
 
 For a bounded operator acceptance run, add `--zone=SOA_ID --records=RR_ID,RR_ID`. The worker refuses the whole write plan if it includes any other native record ID. These limits do not bypass permissions, adoption, drift checks or global writer gates.
 
-The native ISPConfig zone must also be active. The scheduled command remains preview-only unless deliberately changed. A partially applied provider plan is possible because Cloudflare does not provide a transaction across these individual calls; successful operations are tracked, and conflicts stop rather than overwriting unknown changes. Review failures before retrying. No automatic DNS rollback is implemented.
+The native ISPConfig zone must also be active. The managed scheduled command stays preview-only by default. After the same acceptance and single-writer checks, root can additionally set `scheduled_writes` to boolean `true` in the settings file. With both global writer gates also true, it applies queued changes to enabled mappings in active zones. Missing or non-boolean consent keeps previews; disabling either global writer gate prevents writes. No cron edit is needed; native disable/removal controls the managed schedule. A partially applied provider plan is possible because Cloudflare does not provide a transaction across these individual calls; successful operations are tracked, and conflicts stop rather than overwriting unknown changes. Review failures before retrying. No automatic DNS rollback is implemented.
 
 ## Validation and recovery
 

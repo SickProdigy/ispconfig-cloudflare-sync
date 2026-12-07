@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.3.1] - 2026-12-07
+
+- Root-only scheduled write opt-in uses the extension's existing managed cron, so native updates, disable and removal retain control of scheduling.
+- Existing installations remain preview-only until `scheduled_writes`, `allow_writes` and `single_writer_confirmed` are explicitly boolean true; native zone and mapping gates remain required.
+
 ## [0.3.0] - 2026-12-07
 
 - Reusable encrypted connections owned separately by administrators, resellers and clients, with explicit native-zone bindings.

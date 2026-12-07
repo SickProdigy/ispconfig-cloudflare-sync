@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 declare(strict_types=1);
 use ISPCloudflare\{Cloudflare,DNS,Planner,Connections};
-use function ISPCloudflare\{settings,vault,workerOptions};
+use function ISPCloudflare\{settings,vault,workerOptions,workerApply};
 if(PHP_SAPI!=='cli' || !function_exists('posix_geteuid') || posix_geteuid()!==0) { fwrite(STDERR,"Run this worker as root from CLI\n"); exit(1); }
 require_once dirname(__DIR__).'/src/Runtime.php';
 require_once '/usr/local/ispconfig/server/lib/config.inc.php';
 require_once '/usr/local/ispconfig/server/lib/app.inc.php';
-$options=workerOptions($argv);$settings=settings();$apply=$options['apply'];
-if($apply && (($settings['allow_writes']??false)!==true || ($settings['single_writer_confirmed']??false)!==true || !$options['confirm'])) throw new RuntimeException('Global writer and single-writer acknowledgement required');
+$options=workerOptions($argv);$settings=settings();$apply=workerApply($options,$settings);
 $lock=fopen('/var/lib/ispconfig-cloudflare-sync/worker.lock','c');
 if(!$lock || !flock($lock,LOCK_EX|LOCK_NB)) exit(0);
 $where=[];$parameters=[];
@@ -54,9 +53,9 @@ foreach($mappings as $mapping) {
         }
         $sourceHash=$context['source_hash'];
         foreach($plan['actions'] as $action) {
-            $store->withMapping($mapping,function(array $fresh,array $zone,array $rows,array $connection)use($app,$store,$settings,$sourceHash,$action,$id):void {
+            $store->withMapping($mapping,function(array $fresh,array $zone,array $rows,array $connection)use($app,$store,$settings,$sourceHash,$action,$id,$options):void {
             $liveSettings=settings();
-            if(($liveSettings['allow_writes']??false)!==true || ($liveSettings['single_writer_confirmed']??false)!==true)throw new RuntimeException('Global writer was disabled');
+            if(!workerApply($options,$liveSettings))throw new RuntimeException('Scheduled writes were disabled');
             if(empty($fresh['enabled']) || strtoupper($zone['active'])!=='Y')throw new RuntimeException('Zone was disabled; regenerate preview');
             if(DNS::fingerprint([$zone,$rows])!==$sourceHash) throw new RuntimeException('ISPConfig changed; regenerate preview');
             $api=new Cloudflare(vault($settings)->open($connection['token_box']));

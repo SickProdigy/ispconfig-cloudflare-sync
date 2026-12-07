@@ -51,7 +51,7 @@ if(in_array('--preview-hooks',$argv,true)) {
     if(!file_exists($link))symlink($hook,$link);
     $log='/var/log/ispconfig-cloudflare-sync.log';
     if(!file_exists($log))touch($log);chown($log,0);chmod($log,0600);
-    file_put_contents('/etc/cron.d/ispconfig-cloudflare-sync',"# Preview only. Write activation is a separate operator action.\n*/5 * * * * root /usr/bin/php /usr/local/lib/ispconfig-cloudflare-sync/bin/worker.php --pending >> /var/log/ispconfig-cloudflare-sync.log 2>&1\n");
+    file_put_contents('/etc/cron.d/ispconfig-cloudflare-sync',"# Preview unless root explicitly opts into scheduled writes and both writer gates.\n*/5 * * * * root /usr/bin/php /usr/local/lib/ispconfig-cloudflare-sync/bin/worker.php --scheduled --pending >> /var/log/ispconfig-cloudflare-sync.log 2>&1\n");
     chmod('/etc/cron.d/ispconfig-cloudflare-sync',0644);
     file_put_contents('/etc/logrotate.d/ispconfig-cloudflare-sync',"/var/log/ispconfig-cloudflare-sync.log {\n weekly\n rotate 4\n compress\n missingok\n notifempty\n create 0600 root root\n}\n");
 }

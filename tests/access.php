@@ -4,7 +4,7 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/Runtime.php';
 require dirname(__DIR__).'/src/Installation.php';
 use ISPCloudflare\{ConnectionPolicy,NativeAccess,Installation};
-use function ISPCloudflare\workerOptions;
+use function ISPCloudflare\{workerOptions,workerApply};
 $count=0;
 function expect(bool $ok,string $name):void {global $count;if(!$ok)throw new RuntimeException('FAILED: '.$name);$count++;}
 function denied(callable $call,string $name):void {try{$call();}catch(RuntimeException|InvalidArgumentException){expect(true,$name);return;}expect(false,$name);}
@@ -66,4 +66,14 @@ $options=workerOptions(['worker','--apply','--confirm-single-writer','--zone=20'
 expect($options['apply']&&$options['confirm']&&$options['zone']===20&&$options['records']===[100,101],'operator acceptance run has exact zone and record bounds');
 expect(workerOptions(['worker','--pending'])['apply']===false,'scheduled previews cannot enable writes');
 foreach([['--zone=0'],['--zone=-1'],['--zone=1 OR 1=1'],['--zone=4294967296'],['--records=1'],['--zone=1','--records=1,,2'],['--zone=1','--records=-2'],['--zone=1','--records=4294967296'],['--zone=1','--zone=2'],['--apply=true'],['--unknown']] as $bad)denied(fn()=>workerOptions(array_merge(['worker'],$bad)),'invalid worker scope rejected');
+$scheduled=workerOptions(['worker','--scheduled','--pending']);
+expect(!workerApply($scheduled,[]),'new or existing installation defaults to preview');
+expect(!workerApply($scheduled,['allow_writes'=>true,'single_writer_confirmed'=>true]),'global gates alone never opt scheduler into writes');
+$writes=['allow_writes'=>true,'single_writer_confirmed'=>true,'scheduled_writes'=>true];
+expect(workerApply($scheduled,$writes),'root may explicitly enable scheduled writes');
+expect(!workerApply($scheduled,array_replace($writes,['scheduled_writes'=>'true'])),'scheduled consent requires a strict boolean');
+denied(fn()=>workerApply($scheduled,array_replace($writes,['allow_writes'=>false])),'scheduler cannot bypass disabled global writes');
+denied(fn()=>workerApply($scheduled,array_replace($writes,['single_writer_confirmed'=>false])),'scheduler requires single writer acknowledgement');
+denied(fn()=>workerApply(workerOptions(['worker','--apply']),$writes),'manual writes still require CLI confirmation');
+expect(workerApply(workerOptions(['worker','--apply','--confirm-single-writer']),$writes),'manual confirmed writes remain supported');
 echo $count." credential access assertions passed\n";

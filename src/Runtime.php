@@ -17,12 +17,12 @@ function vault(array $settings): Vault {
 }
 /** Optional operator limits bound an acceptance run to a zone and exact native record IDs. */
 function workerOptions(array $arguments): array {
-    $result=['apply'=>false,'confirm'=>false,'pending'=>false,'zone'=>null,'records'=>null];$seen=[];
+    $result=['apply'=>false,'confirm'=>false,'pending'=>false,'scheduled'=>false,'zone'=>null,'records'=>null];$seen=[];
     foreach(array_slice($arguments,1) as $argument) {
         [$name,$value]=array_pad(explode('=',(string)$argument,2),2,null);
         if(isset($seen[$name]))throw new \InvalidArgumentException('Duplicate worker option');
         $seen[$name]=true;
-        $flags=['--apply'=>'apply','--confirm-single-writer'=>'confirm','--pending'=>'pending'];
+        $flags=['--apply'=>'apply','--confirm-single-writer'=>'confirm','--pending'=>'pending','--scheduled'=>'scheduled'];
         if(isset($flags[$name]) && $value===null){$result[$flags[$name]]=true;continue;}
         if($name==='--zone' && is_string($value) && preg_match('/^[1-9][0-9]{0,9}$/D',$value) && (float)$value<=4294967295){$result['zone']=(int)$value;continue;}
         if($name==='--records' && is_string($value) && strlen($value)<=4096 && preg_match('/^[1-9][0-9]*(?:,[1-9][0-9]*)*$/D',$value)) {
@@ -35,6 +35,13 @@ function workerOptions(array $arguments): array {
     }
     if($result['records']!==null && $result['zone']===null)throw new \InvalidArgumentException('Record limits require an explicit zone');
     return $result;
+}
+/** Scheduled writes require a separate root-only opt-in in addition to the writer gates. */
+function workerApply(array $options,array $configuration): bool {
+    $scheduled=$options['scheduled'] && ($configuration['scheduled_writes']??false)===true;
+    $apply=$options['apply'] || $scheduled;
+    if($apply && (($configuration['allow_writes']??false)!==true || ($configuration['single_writer_confirmed']??false)!==true || !($options['confirm'] || $scheduled)))throw new \RuntimeException('Global writer and single-writer acknowledgement required');
+    return $apply;
 }
 function checkZone($app, int $id): array {
     if(empty($_SESSION['s']['user']['userid']) || !in_array($_SESSION['s']['user']['typ']??'', ['admin','user'],true) || !empty($_SESSION['s']['user']['mailuser_id'])) throw new \RuntimeException('Login required');
