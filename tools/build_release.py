@@ -5,7 +5,7 @@ import argparse,hashlib,json,pathlib,re,subprocess,zipfile
 
 NATIVE_NAME='ispconfig_cloudflare_sync'
 PAYLOAD=(
-    'src/Sync.php','src/Runtime.php','src/Installation.php',
+    'src/Sync.php','src/Runtime.php','src/Access.php','src/Installation.php',
     'bin/install.php','bin/uninstall.php','bin/check.php','bin/worker.php',
     'config/settings.example.php','ispconfig/cloudflare_sync.php',
     'ispconfig/cloudflare_sync.menu.php','ispconfig/cloudflare_sync_plugin.inc.php',
@@ -15,7 +15,7 @@ SOURCE_EXTRA=(
     'INSTALL.md','native/installer.php','tools/bootstrap_native.py','tools/build_release.py',
     'tools/native_catalog_method.txt','tools/ci.py','tools/publish_gitea.py',
     'README.md','CHANGELOG.md','docs/research.md','docs/releasing.md','docs/distribution.md','docs/access-model.md',
-    'tests/run.php','tests/test_native.py','tests/test_release.py',
+    'tests/run.php','tests/access.php','tests/integration.php','tests/test_native.py','tests/test_release.py',
 )
 
 def metadata(root):

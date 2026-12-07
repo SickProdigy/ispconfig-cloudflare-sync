@@ -11,14 +11,24 @@ if(!is_file($common) || !str_contains(file_get_contents($common),'include_menu_d
 $owner=posix_getpwuid(fileowner('/usr/local/ispconfig/interface/lib/config.inc.php'));
 if(!$owner || $owner['uid']===0) throw new RuntimeException('Could not identify ISPConfig panel account');
 foreach([$dest,$dest.'/src',$dest.'/bin',$etc,$state] as $p) if(!is_dir($p) && !mkdir($p,0750,true))throw new RuntimeException('Cannot create installation directory');
+$installLock=fopen($state.'/worker.lock','c');
+if(!$installLock || !flock($installLock,LOCK_EX|LOCK_NB))throw new RuntimeException('Worker is running; retry installation after it finishes');
 foreach([$dest,$dest.'/src',$dest.'/bin',$etc] as $p){chgrp($p,$owner['gid']);chmod($p,0750);}
-foreach(['src/Sync.php','src/Runtime.php','src/Installation.php','bin/worker.php','bin/check.php','bin/uninstall.php','extension.json','LICENSE'] as $f) {copy($root.'/'.$f,$dest.'/'.$f);chown($dest.'/'.$f,0);chgrp($dest.'/'.$f,$owner['gid']);chmod($dest.'/'.$f,0640);}
+foreach(['src/Access.php','src/Sync.php','src/Runtime.php','src/Installation.php','bin/worker.php','bin/check.php','bin/uninstall.php','extension.json','LICENSE'] as $f) {copy($root.'/'.$f,$dest.'/'.$f);chown($dest.'/'.$f,0);chgrp($dest.'/'.$f,$owner['gid']);chmod($dest.'/'.$f,0640);}
 if(!file_exists($etc.'/settings.php'))copy($root.'/config/settings.example.php',$etc.'/settings.php');
 if(!file_exists($etc.'/token.key'))file_put_contents($etc.'/token.key',random_bytes(32));
 foreach(['settings.php','token.key'] as $f){chown($etc.'/'.$f,0);chgrp($etc.'/'.$f,$owner['gid']);chmod($etc.'/'.$f,0640);}
 // The schema is additive. Root MariaDB authentication remains local; no passwords in argv.
 $proc=proc_open(['mariadb','dbispconfig'],[['pipe','r'],STDOUT,STDERR],$pipes);
 fwrite($pipes[0],file_get_contents($root.'/sql/schema.sql'));fclose($pipes[0]);if(proc_close($proc)!==0)throw new RuntimeException('Schema installation failed');
+$proc=proc_open(['mariadb','dbispconfig','-NBe','SHOW COLUMNS FROM cloudflare_sync_zone'],[['pipe','r'],['pipe','w'],STDERR],$pipes);
+fclose($pipes[0]);$columnText=stream_get_contents($pipes[1]);fclose($pipes[1]);if(proc_close($proc)!==0)throw new RuntimeException('Schema inspection failed');
+$columns=array_map(fn($line)=>explode("\t",$line)[0],explode("\n",trim($columnText)));
+$upgrade=\ISPCloudflare\Installation::schemaUpgradeSQL($columns);
+if($upgrade) {
+    $proc=proc_open(['mariadb','dbispconfig'],[['pipe','r'],STDOUT,STDERR],$pipes);
+    fwrite($pipes[0],implode(";\n",$upgrade).";\n");fclose($pipes[0]);if(proc_close($proc)!==0)throw new RuntimeException('Schema upgrade failed');
+}
 $ui='/usr/local/ispconfig/interface/web/dns/cloudflare_sync.php';
 $hook='/usr/local/ispconfig/server/plugins-available/cloudflare_sync_plugin.inc.php';
 foreach([$ui=>$root.'/ispconfig/cloudflare_sync.php',$hook=>$root.'/ispconfig/cloudflare_sync_plugin.inc.php'] as $target=>$source) {
@@ -46,7 +56,7 @@ if(in_array('--preview-hooks',$argv,true)) {
     file_put_contents('/etc/logrotate.d/ispconfig-cloudflare-sync',"/var/log/ispconfig-cloudflare-sync.log {\n weekly\n rotate 4\n compress\n missingok\n notifempty\n create 0600 root root\n}\n");
 }
 $managed=[$ui,$hook,$menuFile];
-foreach(['src/Sync.php','src/Runtime.php','src/Installation.php','bin/worker.php','bin/check.php','bin/uninstall.php','extension.json','LICENSE'] as $f)$managed[]=$dest.'/'.$f;
+foreach(['src/Sync.php','src/Runtime.php','src/Access.php','src/Installation.php','bin/worker.php','bin/check.php','bin/uninstall.php','extension.json','LICENSE'] as $f)$managed[]=$dest.'/'.$f;
 foreach(['/etc/cron.d/ispconfig-cloudflare-sync','/etc/logrotate.d/ispconfig-cloudflare-sync'] as $f)if(is_file($f))$managed[]=$f;
 $hashes=[];foreach($managed as $f)$hashes[$f]=hash_file('sha256',$f);
 $metadata=json_decode(file_get_contents($root.'/extension.json'),true,512,JSON_THROW_ON_ERROR);

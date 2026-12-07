@@ -6,7 +6,7 @@ require_once dirname(__DIR__).'/src/Installation.php';
 $dest='/usr/local/lib/ispconfig-cloudflare-sync';$state='/var/lib/ispconfig-cloudflare-sync';
 $manifest=json_decode(file_get_contents($state.'/installed.json'),true,512,JSON_THROW_ON_ERROR);
 $allowed=['/usr/local/ispconfig/interface/web/dns/cloudflare_sync.php','/usr/local/ispconfig/interface/web/dns/lib/menu.d/cloudflare_sync.menu.php','/usr/local/ispconfig/server/plugins-available/cloudflare_sync_plugin.inc.php','/etc/cron.d/ispconfig-cloudflare-sync','/etc/logrotate.d/ispconfig-cloudflare-sync'];
-foreach(['src/Sync.php','src/Runtime.php','src/Installation.php','bin/worker.php','bin/check.php','bin/uninstall.php','extension.json','LICENSE'] as $f)$allowed[]=$dest.'/'.$f;
+foreach(['src/Sync.php','src/Runtime.php','src/Access.php','src/Installation.php','bin/worker.php','bin/check.php','bin/uninstall.php','extension.json','LICENSE'] as $f)$allowed[]=$dest.'/'.$f;
 foreach(['/etc/cron.d/ispconfig-cloudflare-sync','/etc/logrotate.d/ispconfig-cloudflare-sync'] as $p)if(file_exists($p) && !isset($manifest['managed_files'][$p]))throw new RuntimeException('Rerun current installer to inventory scheduler files before uninstalling');
 $paths=\ISPCloudflare\Installation::removalPlan($manifest['managed_files'],$allowed);
 $link='/usr/local/ispconfig/server/plugins-enabled/cloudflare_sync_plugin.inc.php';

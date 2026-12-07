@@ -3,6 +3,16 @@
 declare(strict_types=1);
 namespace ISPCloudflare;
 final class Installation {
+    /** Additive upgrade for existing installations; no inferred credential ownership. */
+    public static function schemaUpgradeSQL(array $columns): array {
+        $types=['connection_id'=>'int unsigned NOT NULL DEFAULT 0',
+            'connection_revision'=>'bigint unsigned NOT NULL DEFAULT 0',
+            'binding_revision'=>'bigint unsigned NOT NULL DEFAULT 0',
+            'connection_owner'=>'int unsigned NOT NULL DEFAULT 0'];
+        $sql=[];
+        foreach($types as $name=>$type)if(!in_array($name,$columns,true))$sql[]='ALTER TABLE cloudflare_sync_zone ADD COLUMN '.$name.' '.$type;
+        return $sql;
+    }
     public static function removalPlan(array $hashes, array $allowed): array {
         $paths=[];
         foreach($hashes as $path=>$hash) {

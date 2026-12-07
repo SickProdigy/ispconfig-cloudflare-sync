@@ -117,8 +117,9 @@ final class Cloudflare {
         if(($v['success']??false)!==true) throw new \RuntimeException('Cloudflare rejected request');
         return $v;
     }
-    public function snapshot(string $zone): array {
+    public function snapshot(string $zone,?string $expectedOrigin=null): array {
         $meta=$this->request('GET','/zones/'.$zone)['result'];$records=[];$page=1;
+        if($expectedOrigin!==null && DNS::domain((string)($meta['name']??''))!==DNS::domain($expectedOrigin))throw new \RuntimeException('Cloudflare zone name does not match ISPConfig zone');
         do {
             $v=$this->request('GET','/zones/'.$zone.'/dns_records?per_page=100&page='.$page);
             $records=array_merge($records,$v['result']);$total=(int)($v['result_info']['total_pages']??1);$page++;
@@ -129,11 +130,11 @@ final class Cloudflare {
 }
 
 final class Planner {
-    public static function build(string $origin,array $rows,array $remote,array $managed,array $proxy=[]): array {
+    public static function build(string $origin,array $rows,array $remote,array $managed,array $proxy=[],array $ttlAuto=[]): array {
         $desired=[];$errors=[];$actions=[];$byId=[];$candidates=[];
         foreach($remote as $r) $byId[$r['id']]=$r;
         foreach($rows as $rr) {
-            try { $r=DNS::desired($rr,$origin); if($r!==null)$desired[(int)$rr['id']]=$r; }
+            try { $r=DNS::desired($rr,$origin); if($r!==null){if(!empty($ttlAuto[(int)$rr['id']]))$r['ttl']=1;$desired[(int)$rr['id']]=$r;} }
             catch(\Throwable $e) { $errors[]='ISPConfig record '.(int)$rr['id'].': '.$e->getMessage(); }
         }
         foreach($desired as $id=>$want) {

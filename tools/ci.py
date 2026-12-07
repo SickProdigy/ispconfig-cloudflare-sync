@@ -9,7 +9,7 @@ def main():
     run('php','-r','if (PHP_VERSION_ID < 80100 || !extension_loaded("sodium")) { fwrite(STDERR,"PHP >=8.1 with Sodium required\\n"); exit(1); }')
     for folder in ['src','bin','config','ispconfig','native','tests']:
         for path in sorted((root/folder).rglob('*.php')):run('php','-l',str(path))
-    run('php','tests/run.php');run(sys.executable,'-m','unittest','discover','-s','tests','-p','test_*.py')
+    run('php','tests/run.php');run('php','tests/access.php');run(sys.executable,'-m','unittest','discover','-s','tests','-p','test_*.py')
     run('git','diff','--check');build_release(root,root/'dist',args.tag or None)
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as output:output.write('release_tag='+args.tag+'\n')

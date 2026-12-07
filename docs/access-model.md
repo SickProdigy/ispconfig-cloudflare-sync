@@ -20,8 +20,12 @@ A token restricted to named zones needs a scope change or replacement when anoth
 
 Proxy settings remain per eligible record. DNS-only records still synchronize through Cloudflare DNS.
 
-## Current implementation gap
+## Upgrade and acceptance
 
-Version 0.2.1 stores encrypted tokens per zone and checks native DNS access and bound owner group. It does not yet provide reusable owned connections or explicit grants. Blank-token reuse on an existing mapping is not proof of the token owner's consent. Do not present the full model as shipped or enable provider writes until the issue's implementation and role acceptance checks pass. Review existing bindings during migration; do not infer grants from editor_user or bound_group.
+The 0.3.0 implementation stores reusable owned connections separately from explicit zone bindings and per-user grants. Each mapping captures the connection owner and credential/binding revisions. Credential replacement, disabling or a grant change disables affected mappings, clears their previews and requires explicit reauthorization. Rebinding after an ownership change removes previous grants.
 
-Required acceptance covers all three roles, explicit grant/revoke, foreign IDs, domain mismatch, parent/child token isolation, ownership transfer, broad provider tokens with narrow local access, queued work after revocation and no implicit provider zone creation.
+The worker uses current CP-user records and ISPConfig's native DNS update-permission SQL. It locks the connection, mapping, binding and native permission/source rows across each provider operation; revocation commits serialize with operations already in flight. Provider zone names are checked before record enumeration. Delegates cannot list unrelated provider zones.
+
+An upgrade preserves 0.2.1 encrypted per-zone tokens for recovery but does not reuse them or infer consent from editor_user or bound_group. Create an explicitly owned connection, bind each authorized zone and save a new mapping. A blank token may retain only the current owner's existing connection credential.
+
+Local policy tests and an isolated MariaDB suite using the installed native permission class cover all three roles, grant/revoke, foreign IDs, parent/child isolation, ownership transfer, broad credentials with narrow local authority and queued work after revocation. Native authenticated administrator/reseller/client checks and corrected native lifecycle acceptance have passed with temporary fixtures removed and credentials preserved. A real provider write lifecycle is still required before production activation. Issue #1 remains open until that final acceptance passes.

@@ -32,6 +32,12 @@ $p=Planner::build('example.com',[rr(['data'=>'192.0.2.2'])],[$r],$own);check($p[
 check(!array_key_exists('comment',$p['actions'][0]['after']),'PATCH preserves unrelated settings');
 $p=Planner::build('example.com',[rr()],[$r],[]);check($p['errors'] && !$p['actions'],'unmanaged not adopted');
 check($p['adoption_candidates'][0]['exact_match'] && $p['adoption_candidates'][0]['cf_id']===$r['id'],'preview exposes exact adoption IDs without adopting');
+$auto=remote(['ttl'=>1]);$autoOwn=[1=>['cloudflare_id'=>$auto['id'],'last_json'=>json_encode($auto)]];
+$p=Planner::build('example.com',[rr()],[$auto],[],[],[1=>true]);check($p['adoption_candidates'][0]['exact_match'],'explicit Auto TTL makes adoption exact without changing native TTL');
+check(!Planner::build('example.com',[rr()],[$auto],$autoOwn,[],[1=>true])['actions'],'explicit Auto TTL preserves provider setting');
+$p=Planner::build('example.com',[rr()],[$auto],[]);check(!$p['adoption_candidates'][0]['exact_match'],'Auto TTL is never inferred from native 300');
+$p=Planner::build('example.com',[rr()],[$auto],$autoOwn);check($p['actions'][0]['after']['ttl']===300,'native TTL choice explicitly restores native value');
+$p=Planner::build('example.com',[rr(['type'=>'TXT','data'=>'proof'])],[],[],[],[1=>true]);check($p['actions'][0]['after']['ttl']===1,'Auto TTL supports DNS-only TXT records');
 $p=Planner::build('example.com',[],[$r],[]);check(!$p['actions'],'unmanaged never deleted');
 $p=Planner::build('example.com',[],[$r],$own);check($p['actions'][0]['op']==='delete','delete tracked only');
 $p=Planner::build('example.com',[rr()], [remote(['content'=>'192.0.2.9'])],$own);check($p['errors'] && !$p['actions'],'drift blocks update');
@@ -52,6 +58,8 @@ rejects(fn()=>(new Vault(random_bytes(32)))->open($box),'wrong key rejected');
 check(!str_contains($box,'synthetic-test-token'),'no plaintext in stored token');
 $calls=[];$api=new Cloudflare('synthetic',function($method,$path,$data)use(&$calls){$calls[]=[$method,$path];if(!str_contains($path,'dns_records'))return ['result'=>['name'=>'example.com']];$page=str_ends_with($path,'page=1')?1:2;return ['result'=>[['id'=>(string)$page]],'result_info'=>['total_pages'=>2]];});
 $s=$api->snapshot(str_repeat('a',32));check(count($s['records'])===2,'pagination');check(array_unique(array_column($calls,0))===['GET'],'snapshot reads only');
+$calls=[];rejects(fn()=>$api->snapshot(str_repeat('a',32),'foreign.invalid'),'provider domain mismatch rejected');
+check(count($calls)===1 && !str_contains($calls[0][1],'dns_records'),'mismatched provider records never enumerated');
 rejects(fn()=>$api->request('GET','https://example.invalid/'),'arbitrary URL rejected');
 require dirname(__DIR__).'/ispconfig/cloudflare_sync_plugin.inc.php';
 class FakeDB { public array $calls=[];public function query(...$args){$this->calls[]=$args;} }

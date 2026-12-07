@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0] - 2026-12-07
+
+- Reusable encrypted connections owned separately by administrators, resellers and clients, with explicit native-zone bindings.
+- Zone-specific grants to subordinate accounts; no automatic parent or child access to another account’s credentials.
+- Fresh native permission checks and locked credential consent for previews and each provider operation. Revocation, token replacement and ownership changes invalidate queued mappings.
+- Additive schema upgrades preserve legacy encrypted tokens without inferring ownership or grants; existing mappings require explicit reauthorization.
+- Per-record Cloudflare Auto TTL preference supports exact adoption while preserving valid local ISPConfig TTL values.
+- Provider zone names are verified before enumerating records; saved tokens are never returned to the panel.
+- Credential policy tests and an optional isolated MariaDB/native-permission integration suite.
+
 ## [0.2.1] - 2026-11-28
 
 - Native ISPConfig Available/Installed Extensions workflow, including install, disable, enable, remove, reinstall and update.
