@@ -12,7 +12,7 @@ cd ispconfig-cloudflare-sync-0.3.2
 python3 tools/bootstrap_native.py
 ```
 
-The bootstrap registers a local catalog entry and narrowly patches two native extension manager classes plus the tested core’s monitor-inventory cleanup, with backups. It preserves the official catalog and checksum/signature verification. The cleanup guard retains genuine native extension inventory while ordinary monitor metrics still expire; it does not create installed rows. Unknown core layouts are refused. This is not an official ISPConfig catalog entry; there is no generic ZIP upload step.
+The bootstrap registers a local catalog entry and narrowly patches two native extension manager classes plus the tested coreâ€™s monitor-inventory cleanup, with backups. It preserves the official catalog and checksum/signature verification. The cleanup guard retains genuine native extension inventory while ordinary monitor metrics still expire; it does not create installed rows. Unknown core layouts are refused. This is not an official ISPConfig catalog entry; there is no generic ZIP upload step.
 
 3. In ISPConfig open System > Available Extensions. Install Cloudflare DNS Sync, reviewing the unsigned-package confirmation. Allow the native backend to process the job.
 4. Confirm it appears under Installed Extensions, then open DNS > Cloudflare > DNS Sync.
