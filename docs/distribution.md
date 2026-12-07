@@ -19,7 +19,7 @@ The [official package repository](https://repo.ispconfig.com/) is what the nativ
 - GPL-3.0-only source and a maintained release/support location.
 - Native package, lifecycle class, version marker and checksums.
 - Exact tested platform and actual lifecycle-test evidence.
-- Clear disclosure of the two-class local catalog adapter required by this build; preserve official entries and native verification.
+- Clear disclosure of the two-class local catalog adapter and native inventory-cleanup guard required by this build; preserve official entries and native verification.
 - Credential, zone-ownership, proxy, removal and recovery behavior.
 - Non-production Cloudflare create/update/delete acceptance before advertising production readiness.
 - Discussion of an upstream-supported third-party catalog API so distribution can eventually avoid a compatibility patch.
