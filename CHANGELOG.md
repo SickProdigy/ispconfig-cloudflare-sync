@@ -9,6 +9,7 @@
 - Per-record Cloudflare Auto TTL preference supports exact adoption while preserving valid local ISPConfig TTL values.
 - Provider zone names are verified before enumerating records; saved tokens are never returned to the panel.
 - Credential policy tests and an optional isolated MariaDB/native-permission integration suite.
+- Native database-wrapper integration, real administrator/reseller/client UI and dedicated-zone provider lifecycle acceptance passed; operator CLI scopes can bound writes to one zone and exact native record IDs.
 
 ## [0.2.1] - 2026-11-28
 
